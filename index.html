@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>NEON BREACH</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neon Breach">
+<meta name="theme-color" content="#02030a">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,6 +33,14 @@
                 <div><span class="keys"><kbd>E</kbd><kbd>RMB</kbd></span><span>nova bomb</span></div>
                 <div><span class="keys"><kbd>P</kbd></span><span>pause</span></div>
             </div>
+
+            <div class="controls-touch">
+                <div><b>LEFT THUMB</b><span>move</span></div>
+                <div><b>RIGHT THUMB</b><span>aim &amp; shoot</span></div>
+                <div><b>DASH</b><span>invincible dodge</span></div>
+                <div><b>NOVA</b><span>bomb, charged by grazing</span></div>
+            </div>
+            <p class="tip hidden" id="ios-tip">TIP: SHARE &rarr; ADD TO HOME SCREEN FOR FULLSCREEN</p>
 
             <div class="records" id="records"></div>
         </div>
@@ -85,6 +98,23 @@
     </div>
 </div>
 
+<!-- ===== TOUCH CONTROLS (shown only while playing on a touch device) ===== -->
+<div id="touch-ui" class="hidden">
+    <div class="stick move" id="stick-move"><i class="base"></i><i class="knob"></i><span class="lbl">MOVE</span></div>
+    <div class="stick aim" id="stick-aim"><i class="base"></i><i class="knob"></i><span class="lbl">AIM + FIRE</span></div>
+    <div class="tbtn dash left" id="tb-dash-l"><span>DASH</span></div>
+    <div class="tbtn dash" id="tb-dash"><span>DASH</span></div>
+    <div class="tbtn nova" id="tb-nova"><span>NOVA</span></div>
+    <div class="tbtn pbtn" id="tb-pause"><i></i><i></i></div>
+</div>
+
+<!-- ===== PORTRAIT GUARD ===== -->
+<div id="rotate">
+    <div class="phone"></div>
+    <p>ROTATE YOUR PHONE</p>
+    <small>NEON BREACH is played in landscape</small>
+</div>
+
 <script src="js/util.js"></script>
 <script src="js/config.js"></script>
 <script src="js/input.js"></script>
@@ -98,6 +128,7 @@
 <script src="js/waves.js"></script>
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/touch.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

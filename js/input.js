@@ -18,6 +18,13 @@ const input = {
     pressed: {},
     mouse: { x: W / 2, y: H / 2, down: false, active: false },
     axis: { x: 0, y: 0 },
+    // on-screen controls (written by touch.js): analog move stick, aim stick, dash direction latch
+    touch: {
+        enabled: false,
+        move: { active: false, x: 0, y: 0 },
+        aim: { active: false, firing: false, angle: -Math.PI / 2 },
+        last_move: { x: 0, y: 0, age: 99 },
+    },
     canvas: null,
     block_default: false,
     on_blur: null,
@@ -38,6 +45,7 @@ function init_input(canvas, on_blur) {
 }
 
 function handle_key_down(e) {
+    if (input.touch.enabled && e.code) set_touch_mode(false);      // a real keyboard was used: back to desktop controls
     if (input.block_default && (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')) e.preventDefault();
     if (e.repeat) return;
     input.keys[e.code] = true;
@@ -88,8 +96,20 @@ function read_move_axis() {
     ax.x = (is_any_key_down(MOVE_KEYS.right) ? 1 : 0) - (is_any_key_down(MOVE_KEYS.left) ? 1 : 0);
     ax.y = (is_any_key_down(MOVE_KEYS.down) ? 1 : 0) - (is_any_key_down(MOVE_KEYS.up) ? 1 : 0);
     if (ax.x !== 0 && ax.y !== 0) { ax.x *= Math.SQRT1_2; ax.y *= Math.SQRT1_2; }
+    const mv = input.touch.move;
+    if (input.touch.enabled && mv.active) { ax.x = mv.x; ax.y = mv.y; }      // analog: magnitude is already <= 1
     return ax;
 }
+
+// dash direction: current move axis, else the direction the left thumb had just before lifting (to tap a dash button)
+function read_dash_axis() {
+    const ax = read_move_axis();
+    const lm = input.touch.last_move;
+    if (ax.x === 0 && ax.y === 0 && input.touch.enabled && lm.age < TOUCH_DASH_LATCH) { ax.x = lm.x; ax.y = lm.y; }
+    return ax;
+}
+
+function is_firing() { return input.touch.enabled ? input.touch.aim.firing : input.mouse.down; }
 
 function clear_pressed() {
     for (const k in input.pressed) input.pressed[k] = false;

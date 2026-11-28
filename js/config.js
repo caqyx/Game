@@ -22,6 +22,14 @@ const COLORS = {
 };
 
 const MAX_ENEMIES = 60;
+// touch controls (see touch.js / player.js)
+const TOUCH_MOVE_DEAD = 0.12;      // fraction of stick radius ignored
+const TOUCH_MOVE_FULL = 0.85;      // fraction of radius that already means full speed
+const TOUCH_AIM_FIRE = 0.22;       // aim stick starts firing past this fraction of its radius
+const TOUCH_ASSIST_CONE = 0.14;    // rad (~8 deg): aim assist reach beside an enemy edge
+const TOUCH_ASSIST_RANGE = 760;
+const TOUCH_DASH_LATCH = 0.35;     // s: dash keeps the last move direction after the left thumb lifts
+
 const WAVE_COUNT = 12;
 
 const DIFFICULTIES = {

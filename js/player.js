@@ -11,7 +11,7 @@ function update_player(state, dt) {
     const p = state.player;
     if (p.dead) return;
     update_player_timers(p, dt);
-    update_player_aim(p);
+    update_player_aim(state);
     update_player_movement(state, dt);
     update_player_dash(state, dt);
     update_player_shooting(state, dt);
@@ -28,8 +28,28 @@ function update_player_timers(p, dt) {
     p.recoil = Math.max(0, p.recoil - dt * 12);
 }
 
-function update_player_aim(p) {
-    p.aim = angle_to(p.x, p.y, input.mouse.x, input.mouse.y);
+function update_player_aim(state) {
+    const p = state.player, t = input.touch;
+    if (!t.enabled) { p.aim = angle_to(p.x, p.y, input.mouse.x, input.mouse.y); return; }
+    p.aim = t.aim.firing ? assist_touch_aim(state, t.aim.angle) : t.aim.angle;
+}
+
+// Thumb aiming is coarse: when the stick points just beside an enemy, pull the aim toward its edge (never onto empty space).
+function assist_touch_aim(state, angle) {
+    const p = state.player, list = state.enemies;
+    let best_gap = TOUCH_ASSIST_CONE, best_sign = 0;
+    for (let i = 0; i < list.length; i++) {
+        const e = list[i];
+        if (e.dead || e.alpha < 0.6) continue;
+        const d = dist(p.x, p.y, e.x, e.y);
+        if (d < 24 || d > TOUCH_ASSIST_RANGE) continue;
+        const diff = wrap_angle(angle_to(p.x, p.y, e.x, e.y) - angle);
+        const gap = Math.abs(diff) - Math.atan2(e.r, d);        // angular distance to the enemy's edge
+        if (gap > 0 && gap < best_gap) { best_gap = gap; best_sign = diff < 0 ? -1 : 1; }
+    }
+    if (best_sign === 0) return angle;
+    const w = 1 - best_gap / TOUCH_ASSIST_CONE;               // fades to zero at the cone edge: no snapping
+    return angle + best_sign * Math.min(best_gap, best_gap * w * 1.4);
 }
 
 function update_player_movement(state, dt) {
@@ -79,7 +99,7 @@ function update_player_dash(state, dt) {
 
 function start_player_dash(state) {
     const p = state.player;
-    const axis = read_move_axis();
+    const axis = read_dash_axis();
     let dx = axis.x, dy = axis.y;
     if (dx === 0 && dy === 0) { dx = Math.cos(p.aim); dy = Math.sin(p.aim); }
     const len = Math.hypot(dx, dy) || 1;
@@ -115,7 +135,7 @@ function check_dash_strike(state) {
 // ---- shooting ----
 function update_player_shooting(state, dt) {
     const p = state.player;
-    const firing = input.mouse.down;
+    const firing = is_firing();
     p.fire_cd -= dt;
     if (!firing && p.fire_cd < 0) p.fire_cd = 0;
     let guard = 0;

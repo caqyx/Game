@@ -14,7 +14,7 @@ const fx = {
     flash_color: '#ffffff',
     zoom: 0,
     time: 0,
-    settings: { shake: 1, flash: 1 },
+    settings: { shake: 1, flash: 1, density: 1 },
 };
 
 function make_particle() {
@@ -39,6 +39,7 @@ function spawn_particle(x, y, vx, vy, life, size, color, kind, drag) {
 
 // kind 0 = glow dot, 1 = spark streak
 function fx_burst(x, y, count, color, speed_min, speed_max, life, size, kind) {
+    count = Math.max(1, Math.round(count * fx.settings.density));
     for (let i = 0; i < count; i++) {
         const a = Math.random() * TAU;
         const sp = rand(speed_min, speed_max);
@@ -47,6 +48,7 @@ function fx_burst(x, y, count, color, speed_min, speed_max, life, size, kind) {
 }
 
 function fx_cone(x, y, angle, spread, count, color, speed_min, speed_max, life, size, kind) {
+    count = Math.max(1, Math.round(count * fx.settings.density));
     for (let i = 0; i < count; i++) {
         const a = angle + rand(-spread, spread);
         const sp = rand(speed_min, speed_max);

@@ -20,6 +20,7 @@ function init_ui(handlers) {
     bind_settings_controls();
     apply_settings();
     update_records_view();
+    $('btn-full').classList.toggle('unsupported', !can_use_fullscreen());     // iPhone Safari has no fullscreen API
 }
 
 // ---------- persistence (localStorage may be unavailable: always guard) ----------
@@ -212,8 +213,9 @@ function toggle_mute() {
 
 function toggle_fullscreen() {
     try {
-        if (document.fullscreenElement) document.exitFullscreen();
-        else document.documentElement.requestFullscreen();
+        const el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
     } catch (err) { /* ignore */ }
 }
 

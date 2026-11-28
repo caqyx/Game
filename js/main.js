@@ -10,6 +10,9 @@ let state = null;
 let last_ts = 0;
 let menu_ambient_t = 0;
 
+// adaptive render resolution: if frames get slow, drop the canvas pixel density (never raised again within a session)
+const perf = { scale: 1, frames: 0, acc: 0, warmup: 90 };
+
 const FIXED_STEP = 1 / 120;
 
 // ---------- boot ----------
@@ -22,15 +25,19 @@ function boot_game() {
         on_pick: choose_upgrade, on_reroll: reroll_upgrades, on_repair: choose_repair,
     });
     reset_fx();
+    init_touch({ on_portrait: handle_focus_lost });
     state = create_initial_state('normal');
     resize_canvas();
     window.addEventListener('resize', resize_canvas);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) handle_focus_lost(); });
+    window.addEventListener('orientationchange', () => setTimeout(resize_canvas, 120));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) handle_focus_lost(); else resume_audio(); });
     show_menu();
     requestAnimationFrame(game_loop);
 }
 
 function resize_canvas() {
+    document.body.classList.toggle('compact', window.innerHeight < 560);
+    update_orientation();
     const app = $('app');
     const aspect = W / H;
     let css_w = window.innerWidth, css_h = window.innerHeight;
@@ -38,20 +45,35 @@ function resize_canvas() {
     css_w = Math.floor(css_w); css_h = Math.floor(css_h);
     app.style.width = css_w + 'px'; app.style.height = css_h + 'px';
     app.style.setProperty('--u', (css_w / W) + 'px');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const px_w = Math.min(Math.round(css_w * dpr), 2400);
+    const dpr_cap = input.touch.enabled ? 1.5 : 2;                      // phones: fill-rate is the bottleneck
+    const dpr = Math.min(window.devicePixelRatio || 1, dpr_cap) * perf.scale;
+    const px_w = clamp(Math.round(css_w * dpr), 640, 2400);
     canvas.width = px_w; canvas.height = Math.round(px_w / aspect);
     canvas_scale = canvas.width / W;
+    update_touch_geometry();
 }
 
 // ---------- main loop ----------
 function game_loop(ts) {
     const real_dt = Math.min(0.05, last_ts ? (ts - last_ts) / 1000 : 0.016);
     last_ts = ts;
+    update_touch_ui(state, real_dt);
     update_game(state, real_dt);
     render_frame(ctx, state);
-    clear_pressed();
+    if (!(state.scene === 'play' && state.hitstop > 0)) clear_pressed();     // keep taps/presses alive through hit-stop frames
+    watch_frame_rate(real_dt);
     requestAnimationFrame(game_loop);
+}
+
+// average frame time over ~1.5 s of play; below ~40 fps -> shrink the canvas resolution by 20% (floor 0.55)
+function watch_frame_rate(real_dt) {
+    if (state.scene !== 'play') { perf.frames = 0; perf.acc = 0; return; }
+    if (perf.warmup > 0) { perf.warmup--; return; }
+    perf.frames++; perf.acc += real_dt;
+    if (perf.frames < 90) return;
+    const avg = perf.acc / perf.frames;
+    perf.frames = 0; perf.acc = 0;
+    if (avg > 1 / 40 && perf.scale > 0.56) { perf.scale = Math.max(0.55, perf.scale * 0.8); perf.warmup = 30; resize_canvas(); }
 }
 
 function update_game(state, real_dt) {
@@ -185,6 +207,7 @@ function check_scene_requests(state) {
 // ---------- scene transitions ----------
 function start_run(diff_id) {
     init_audio(); resume_audio(); start_music();
+    if (input.touch.enabled) request_touch_fullscreen();
     reset_fx();
     state = create_initial_state(diff_id);
     state.scene = 'play';

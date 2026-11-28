@@ -13,6 +13,9 @@
 
 html, body {
     margin: 0; height: 100%; overflow: hidden;
+    position: fixed; inset: 0; width: 100%;
+    overscroll-behavior: none; touch-action: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     background: #02030a; color: var(--ink);
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     user-select: none; -webkit-user-select: none;
@@ -162,3 +165,135 @@ kbd {
 .mini.check { border: none; padding: 0; }
 .mini input { accent-color: var(--cyan); }
 #vol { width: 6em; accent-color: var(--cyan); }
+
+
+/* ================= touch / small-screen support ================= */
+.tip { margin: 0; font-size: 0.7em; letter-spacing: 0.14em; color: var(--yellow); opacity: 0.8; font-weight: 700; }
+.controls-touch { display: none; }
+
+body.touch .controls { display: none; }
+body.touch .controls-touch {
+    display: grid; grid-template-columns: repeat(4, auto); gap: 0.3em 1.8em; margin-top: 0.5em;
+    font-size: 0.78em; color: rgba(190, 220, 255, 0.8); text-align: center;
+}
+.controls-touch div { display: flex; flex-direction: column; gap: 0.35em; align-items: center; }
+.controls-touch b { color: var(--cyan); letter-spacing: 0.16em; font-size: 0.95em; }
+.controls-touch span { letter-spacing: 0.06em; }
+
+body.touch .btn kbd, body.touch .card .key { display: none; }
+body.touch .btn, body.touch .diff-btn { min-height: 44px; }
+body.touch .btn:hover, body.touch .card:hover { transform: none; }
+
+/* compact layout: any window shorter than 560px (phones in landscape) */
+body.compact .screen {
+    position: fixed; font-size: clamp(9px, 2.9vh, 16px);
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+body.compact .menu { gap: 0.5em; }
+body.compact .logo { flex-direction: row; align-items: baseline; gap: 0.35em; font-size: 3.6em; letter-spacing: 0.1em; }
+body.compact .logo .l2 { font-size: 1em; letter-spacing: 0.14em; margin-top: 0; }
+body.compact .tagline { display: none; }
+body.compact .diff-btn { font-size: 0.9em; padding: 0.55em 1.1em; }
+body.compact .diff-blurb { font-size: 0.8em; }
+body.compact .btn { font-size: 0.9em; padding: 0.7em 1.5em; }
+body.compact .btn.primary { font-size: 1.05em; padding: 0.7em 2.4em; }
+body.compact .controls { gap: 0.3em 1.2em; margin-top: 0.2em; }
+body.compact .records { font-size: 0.72em; line-height: 1.5; }
+
+body.compact .upgrade { gap: 0.45em; }
+body.compact .upgrade h2, body.compact .pause h2, body.compact .end h2 { font-size: 2em; }
+body.compact .sub { font-size: 0.8em; }
+body.compact .cards { gap: 1em; margin: 0.2em 0; }
+body.compact .card { width: 12.6em; height: 14.2em; padding: 0.9em 0.8em 0.7em; gap: 0.3em; }
+body.compact .card svg { width: 3em; height: 3em; margin-top: 0.2em; }
+body.compact .card h3 { font-size: 1.12em; }
+body.compact .card .desc { font-size: 0.8em; line-height: 1.3; }
+body.compact .card .level { font-size: 0.72em; }
+body.compact .upgrade-actions { gap: 0.8em; }
+body.compact .build { max-width: 92vw; min-height: 1.2em; gap: 0.3em; }
+body.compact .chip { font-size: 0.62em; padding: 0.2em 0.5em; }
+
+body.compact .pause { gap: 0.7em; }
+body.compact .end { gap: 0.5em; }
+body.compact .end-body { gap: 1.8em; margin: 0.2em 0; }
+body.compact .rank { font-size: 5.5em; }
+body.compact .stats { font-size: 0.85em; padding: 0.7em 1.2em; gap: 0.3em 1.6em; }
+body.compact .record-line { font-size: 0.8em; min-height: 1.2em; }
+body.compact .end-actions { gap: 0.7em; margin-top: 0.1em; }
+
+body.compact #settings {
+    position: fixed; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); bottom: auto;
+    font-size: clamp(9px, 2.6vh, 13px); padding: 0.3em 0.6em; gap: 0.5em;
+}
+body.compact #vol { display: none; }
+#btn-full.unsupported { display: none; }
+
+/* ---------- on-screen controls ---------- */
+#touch-ui {
+    position: fixed; inset: 0; z-index: 20; touch-action: none;
+    user-select: none; -webkit-user-select: none;
+    --b: clamp(54px, 17vh, 84px); --sr: 112px;
+    --edge: max(2.4vw, env(safe-area-inset-right, 0px));
+    --low: max(5vh, env(safe-area-inset-bottom, 0px));
+}
+.stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.12s; --c: var(--cyan); }
+.stick.aim { --c: var(--magenta); }
+.stick.show { opacity: 1; }
+.stick.ghost { opacity: 0.4; }
+.stick .base {
+    position: absolute; width: var(--sr); height: var(--sr); left: calc(var(--sr) / -2); top: calc(var(--sr) / -2); border-radius: 50%;
+    border: 2px solid var(--c);
+    border: 2px solid color-mix(in srgb, var(--c) 65%, transparent);
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 14%, transparent) 0%, transparent 72%);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--c) 30%, transparent), inset 0 0 14px color-mix(in srgb, var(--c) 18%, transparent);
+}
+.stick .knob {
+    position: absolute; width: calc(var(--sr) * 0.42); height: calc(var(--sr) * 0.42); left: calc(var(--sr) * -0.21); top: calc(var(--sr) * -0.21); border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18); background: color-mix(in srgb, var(--c) 38%, transparent); border: 2px solid var(--c); box-shadow: 0 0 16px var(--c);
+}
+.stick .lbl {
+    position: absolute; left: 0; top: calc(var(--sr) / 2 + 6px); transform: translateX(-50%); white-space: nowrap; opacity: 0;
+    font: 800 11px/1 "Segoe UI", Arial, sans-serif; letter-spacing: 0.2em; color: var(--c);
+}
+.stick.ghost .lbl { opacity: 0.9; }
+
+.tbtn {
+    --c: var(--cyan); --p: 100;
+    position: absolute; width: var(--b); height: var(--b); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font: 800 calc(var(--b) * 0.17)/1 "Segoe UI", Arial, sans-serif; letter-spacing: 0.1em; color: var(--c);
+    background: rgba(6, 9, 24, 0.55); border: 2px solid var(--c); border: 2px solid color-mix(in srgb, var(--c) 50%, transparent);
+    touch-action: none; transition: transform 0.08s, background 0.08s;
+}
+.tbtn::before {
+    content: ''; position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(var(--c) calc(var(--p) * 1%), transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.tbtn::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.tbtn.down { transform: scale(0.9); background: color-mix(in srgb, var(--c) 35%, rgba(6, 9, 24, 0.55)); }
+.tbtn.ready { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent); }
+.tbtn.nova { --c: var(--magenta); width: calc(var(--b) * 0.9); height: calc(var(--b) * 0.9); }
+.tbtn.nova.ready { animation: nova-ready 0.7s ease-in-out infinite alternate; }
+@keyframes nova-ready { from { box-shadow: 0 0 8px var(--magenta); border-color: var(--magenta); } to { box-shadow: 0 0 22px #fff; border-color: #fff; color: #fff; } }
+
+#tb-dash { right: var(--edge); bottom: var(--low); }
+#tb-nova { right: calc(var(--edge) + var(--b) * 0.05); bottom: calc(var(--low) + var(--b) + 12px); }
+#tb-dash-l { left: max(2.4vw, env(safe-area-inset-left, 0px)); bottom: var(--low); }
+#tb-pause {
+    --c: #9fb4d8; top: max(6px, env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; gap: 5px;
+}
+#tb-pause::before { display: none; }
+#tb-pause i { display: block; width: 4px; height: 16px; border-radius: 2px; background: var(--c); }
+
+/* ---------- portrait guard ---------- */
+#rotate {
+    position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1.1em;
+    background: #02030a; text-align: center; font-size: 16px;
+}
+body.portrait #rotate { display: flex; }
+#rotate .phone { width: 54px; height: 94px; border: 3px solid var(--cyan); border-radius: 10px; box-shadow: 0 0 18px rgba(56, 242, 255, 0.5); animation: rot-phone 2.4s ease-in-out infinite; }
+@keyframes rot-phone { 0%, 15% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+#rotate p { margin: 0.6em 0 0; font-weight: 900; letter-spacing: 0.3em; color: var(--cyan); text-shadow: 0 0 0.6em rgba(56, 242, 255, 0.6); }
+#rotate small { letter-spacing: 0.12em; color: rgba(190, 220, 255, 0.65); font-size: 0.75em; }

@@ -640,7 +640,7 @@ function render_screen_effects(ctx, state) {
 }
 
 function render_crosshair(ctx, state) {
-    if (state.scene !== 'play' || state.player.dead || !input.mouse.active) return;
+    if (state.scene !== 'play' || state.player.dead || !input.mouse.active || input.touch.enabled) return;
     const x = input.mouse.x, y = input.mouse.y, spin = fx.time * 1.5;
     ctx.save(); ctx.translate(x, y);
     ctx.strokeStyle = COLORS.cyan; ctx.globalAlpha = 0.95; ctx.lineWidth = 2;
@@ -715,15 +715,18 @@ function render_hud_top_bar(ctx) {
     ctx.fillStyle = 'rgba(56,242,255,0.25)'; ctx.fillRect(0, ARENA.y - 5, W, 1);
 }
 
+// phones show the canvas at roughly half size: scale the top HUD up a little
+function get_hud_scale() { return input.touch.enabled ? 1.3 : 1; }
+
 function render_hud_health(ctx, state) {
-    const p = state.player, max = state.stats.max_hp;
+    const p = state.player, max = state.stats.max_hp, k = get_hud_scale();
     for (let i = 0; i < max; i++) {
-        const x = 40 + i * 32, y = 34;
+        const x = 40 + i * 32 * k, y = 34;
         const filled = i < p.hp;
         ctx.save(); ctx.translate(x, y);
         const beat = filled && p.hp <= 1 ? 1 + Math.sin(fx.time * 8) * 0.12 : 1;
         ctx.scale(beat, beat);
-        draw_heart_path(ctx, 10);
+        draw_heart_path(ctx, 10 * k);
         if (filled) {
             ctx.fillStyle = p.hurt_flash > 0 ? '#ffffff' : COLORS.red; ctx.fill();
             ctx.lineWidth = 2; ctx.strokeStyle = '#ffb3c1'; ctx.stroke();
@@ -733,7 +736,7 @@ function render_hud_health(ctx, state) {
         }
         ctx.restore();
     }
-    if (state.stats.shield_cd > 0) render_hud_shield(ctx, state, 40 + max * 32 + 6, 34);
+    if (state.stats.shield_cd > 0) render_hud_shield(ctx, state, 40 + max * 32 * k + 6, 34);
 }
 
 function render_hud_shield(ctx, state, x, y) {
@@ -746,26 +749,29 @@ function render_hud_shield(ctx, state, x, y) {
 }
 
 function render_hud_wave(ctx, state) {
-    const w = state.wave;
+    const w = state.wave, k = get_hud_scale();
     const name = WAVES[w.index].name;
-    draw_text(ctx, 'WAVE ' + (w.index + 1) + ' / ' + WAVE_COUNT, W / 2, 24, 22, '#e6f3ff', 'center', 800, '4px');
-    draw_text(ctx, name, W / 2, 48, 14, COLORS.cyan, 'center', 600, '3px');
+    draw_text(ctx, 'WAVE ' + (w.index + 1) + ' / ' + WAVE_COUNT, W / 2, 24, 22 * k, '#e6f3ff', 'center', 800, '4px');
+    draw_text(ctx, name, W / 2, 49, 14 * Math.min(k, 1.15), COLORS.cyan, 'center', 600, '3px');
 }
 
 function render_hud_score(ctx, state) {
-    draw_text(ctx, Math.round(state.display_score).toLocaleString('en-US'), W - 30, 26, 28, '#ffffff', 'right', 800, '1px');
+    const rx = W - 30 - (input.touch.enabled ? touch_ui.hud_inset : 0);          // leave room for the on-screen pause button
+    const fk = input.touch.enabled ? 1.2 : 1;
+    draw_text(ctx, Math.round(state.display_score).toLocaleString('en-US'), rx, 26, 28 * fk, '#ffffff', 'right', 800, '1px');
     if (state.combo >= 2) {
         const mult = get_combo_mult(state);
-        draw_text(ctx, 'x' + mult.toFixed(1) + '  COMBO ' + state.combo, W - 30, 52, 14, COLORS.yellow, 'right', 700, '2px');
+        draw_text(ctx, 'x' + mult.toFixed(1) + '  COMBO ' + state.combo, rx, 52, 14 * fk, COLORS.yellow, 'right', 700, '2px');
         const k = clamp(state.combo_t / 2.6, 0, 1);
-        ctx.fillStyle = 'rgba(255,225,77,0.25)'; ctx.fillRect(W - 30 - 150, 62, 150, 3);
-        ctx.fillStyle = COLORS.yellow; ctx.fillRect(W - 30 - 150 * k, 62, 150 * k, 3);
+        ctx.fillStyle = 'rgba(255,225,77,0.25)'; ctx.fillRect(rx - 150, 63, 150, 3);
+        ctx.fillStyle = COLORS.yellow; ctx.fillRect(rx - 150 * k, 63, 150 * k, 3);
     } else {
-        draw_text(ctx, 'SCORE', W - 30, 52, 12, 'rgba(160,200,255,0.55)', 'right', 600, '3px');
+        draw_text(ctx, 'SCORE', rx, 52, 12 * fk, 'rgba(160,200,255,0.55)', 'right', 600, '3px');
     }
 }
 
 function render_hud_bottom(ctx, state) {
+    if (input.touch.enabled) return;                          // the dash / nova buttons show their own cooldown rings
     const p = state.player, s = state.stats;
     const y = 706;
     render_meter(ctx, 28, y, 110, 8, 1 - clamp(p.dash_cd_t / s.dash_cd, 0, 1), COLORS.cyan, 'DASH', p.dash_cd_t <= 0 ? 'READY' : '');
@@ -812,6 +818,7 @@ function render_boss_bar(ctx, state) {
 }
 
 function render_hint(ctx, state) {
+    if (input.touch.enabled) return;                          // touch: the ghost sticks and buttons label themselves
     const a = clamp(state.hint_t / 1.2, 0, 1) * 0.9;
     ctx.globalAlpha = a;
     draw_text(ctx, 'WASD  move      MOUSE  aim + hold to shoot      SPACE  dash (invincible)      E / RIGHT CLICK  nova', W / 2, H - 52, 15, '#cfe8ff', 'center', 600, '1px');
