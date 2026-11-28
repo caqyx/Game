@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEON BREACH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+    <canvas id="game" width="1280" height="720"></canvas>
+
+    <!-- ===== MAIN MENU ===== -->
+    <section id="screen-menu" class="screen">
+        <div class="menu">
+            <h1 class="logo"><span class="l1">NEON</span><span class="l2">BREACH</span></h1>
+            <p class="tagline">12 WAVES &nbsp;·&nbsp; 3 BOSSES &nbsp;·&nbsp; ONE CORE TO DESTROY</p>
+
+            <div class="diff-row" id="diff-row"></div>
+            <p class="diff-blurb" id="diff-blurb"></p>
+
+            <button class="btn primary" id="btn-start">START RUN <kbd>ENTER</kbd></button>
+
+            <div class="controls">
+                <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>move</span></div>
+                <div><span class="keys"><kbd>MOUSE</kbd></span><span>aim &amp; hold to shoot</span></div>
+                <div><span class="keys"><kbd>SPACE</kbd></span><span>dash (invincible)</span></div>
+                <div><span class="keys"><kbd>E</kbd><kbd>RMB</kbd></span><span>nova bomb</span></div>
+                <div><span class="keys"><kbd>P</kbd></span><span>pause</span></div>
+            </div>
+
+            <div class="records" id="records"></div>
+        </div>
+    </section>
+
+    <!-- ===== UPGRADE PICKER ===== -->
+    <section id="screen-upgrade" class="screen hidden">
+        <div class="upgrade">
+            <h2 id="upgrade-title">WAVE CLEARED</h2>
+            <p class="sub" id="upgrade-sub"></p>
+            <div class="cards" id="cards"></div>
+            <div class="upgrade-actions">
+                <button class="btn" id="btn-reroll">REROLL <kbd>R</kbd> <span id="reroll-count"></span></button>
+                <button class="btn green" id="btn-repair">REPAIR +2 HP <kbd>4</kbd></button>
+            </div>
+            <div class="build" id="build-row"></div>
+        </div>
+    </section>
+
+    <!-- ===== PAUSE ===== -->
+    <section id="screen-pause" class="screen hidden">
+        <div class="pause">
+            <h2>PAUSED</h2>
+            <button class="btn primary" id="btn-resume">RESUME <kbd>ESC</kbd></button>
+            <button class="btn" id="btn-restart">RESTART RUN <kbd>R</kbd></button>
+            <button class="btn" id="btn-quit">QUIT TO MENU <kbd>Q</kbd></button>
+        </div>
+    </section>
+
+    <!-- ===== END OF RUN ===== -->
+    <section id="screen-end" class="screen hidden">
+        <div class="end">
+            <h2 id="end-title">VICTORY</h2>
+            <p class="sub" id="end-sub"></p>
+            <div class="end-body">
+                <div class="rank" id="end-rank">S</div>
+                <div class="stats" id="end-stats"></div>
+            </div>
+            <p class="record-line" id="end-record"></p>
+            <div class="end-actions">
+                <button class="btn primary" id="btn-again">PLAY AGAIN <kbd>ENTER</kbd></button>
+                <button class="btn" id="btn-harder">TRY HARDER</button>
+                <button class="btn" id="btn-menu">MENU <kbd>Q</kbd></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SETTINGS (hidden while playing) ===== -->
+    <div id="settings">
+        <button class="mini" id="btn-mute" title="Mute (M)">SOUND ON</button>
+        <input type="range" id="vol" min="0" max="100" value="70" title="Volume">
+        <label class="mini check"><input type="checkbox" id="chk-shake" checked> SHAKE</label>
+        <label class="mini check"><input type="checkbox" id="chk-flash" checked> FLASHES</label>
+        <button class="mini" id="btn-full" title="Fullscreen (F)">FULLSCREEN</button>
+    </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/config.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/state.js"></script>
+<script src="js/player.js"></script>
+<script src="js/projectiles.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/waves.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
